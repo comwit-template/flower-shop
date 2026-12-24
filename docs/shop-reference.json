@@ -1,6 +1,6 @@
 {
   "schemaFiles": {
-    "src/server/db/schema.ts": "877c8095acbef5491562a287b5f31f0db19685360e9e2880bb3322a9fabbb6ff",
+    "src/server/db/schema.ts": "3c36619b3426b549b8eb05e3aa1fb13adad299ea04dbc134d8c21d661fb6da5b",
     "src/server/db/plugin/auth/app-schema.ts": "fa15cb45aa66a18b06a5cdd61e5eb8622b79936ca25a1e2473823ddf3169293f",
     "src/server/db/plugin/auth/admin-schema.ts": "9a8361b999bf993723dc1ba8d0587b0d09214523186607164a24097afb4c9f83"
   },
@@ -1464,6 +1464,12 @@
           "primaryKey": false
         },
         {
+          "name": "delivery_dates",
+          "type": "text",
+          "nullable": false,
+          "primaryKey": false
+        },
+        {
           "name": "created_at",
           "type": "integer",
           "nullable": false,
@@ -1591,6 +1597,18 @@
           "primaryKey": false
         },
         {
+          "name": "delivery_date",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
+          "name": "card",
+          "type": "text",
+          "nullable": true,
+          "primaryKey": false
+        },
+        {
           "name": "customer_email",
           "type": "text",
           "nullable": false,
@@ -1681,6 +1699,14 @@
           "columns": [
             "status",
             "expires_at"
+          ]
+        },
+        {
+          "name": "orders_delivery_idx",
+          "unique": false,
+          "columns": [
+            "deleted_at",
+            "delivery_date"
           ]
         }
       ]
@@ -2656,6 +2682,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/pick/page.tsx",
+      "path": "/pick",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(top-level)/products/page.tsx",
       "path": "/products",
       "intercepted": false
@@ -2668,6 +2699,11 @@
     {
       "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/subscribe/page.tsx",
+      "path": "/subscribe",
       "intercepted": false
     }
   ]

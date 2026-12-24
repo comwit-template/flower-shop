@@ -59,6 +59,9 @@ export async function findAll(
           like(products.slug, `%${filter.search}%`),
         )
       : undefined,
+    filter.color
+      ? sql`exists (select 1 from json_each(${products.detail}, '$.colors') where value = ${filter.color})`
+      : undefined,
   );
   const rows = await db
     .select()
@@ -299,8 +302,7 @@ export async function saveCategory(input: CategoryInput, actorId: string) {
           .where(eq(categories.id, id)),
       );
       ensure(rows.length, "카테고리를 찾을 수 없습니다.");
-    } else
-      add(tx.insert(categories).values({ id, ...data, ...stamp() }));
+    } else add(tx.insert(categories).values({ id, ...data, ...stamp() }));
     add(audit(tx, actorId, "category.saved", id));
     return id;
   });

@@ -8,6 +8,41 @@ const cell = z.string().trim().max(40);
  * 모든 칸은 비워 둘 수 있고, 비운 칸은 화면에 나오지 않는다.
  */
 export const productDetailSchema = z.object({
+  /** 한글 상품명 위에 나오는 영어 이름. */
+  label: z.string().trim().max(30).default(""),
+  /** 꽃의 색. 홈 문서의 색 이름과 같아야 거르기에 나온다. */
+  colors: z.array(z.string().trim().min(1).max(20)).max(8).default([]),
+  /** 주문받고 보내기까지 걸리는 날. 0 이면 당일에 보낸다. 가게를 여는 날만 센다. */
+  leadDays: z.number().int().min(0).max(14).default(0),
+  /** 나오는 달(1–12). 비우면 일 년 내내 보낸다. */
+  months: z.array(z.number().int().min(1).max(12)).max(12).default([]),
+  /** 보내는 요일(0 이 일요일). 비우면 가게를 여는 날마다 보낸다. */
+  weekdays: z.array(z.number().int().min(0).max(6)).max(7).default([]),
+  /** 정기구독. `value` 는 SKU 옵션 값과 같다. 한 번 결제하고 `every` 일마다 `times` 번 보낸다. */
+  plans: z
+    .array(
+      z.object({
+        value: z.string().trim().min(1).max(60),
+        times: z.number().int().min(2).max(12),
+        every: z.number().int().min(1).max(60),
+      }),
+    )
+    .max(10)
+    .default([]),
+  /** 사기 전에 꼭 알아야 할 점. 구매 단추 바로 위와 장바구니에 나온다. */
+  caution: z.string().trim().max(160).default(""),
+  /** 들어가는 꽃과 짧은 설명. */
+  flowers: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(40),
+        text: z.string().trim().max(120).default(""),
+      }),
+    )
+    .max(8)
+    .default([]),
+  /** 받은 뒤 돌보는 방법. 위에서부터 차례대로 읽는다. */
+  howto: z.array(z.string().trim().min(1).max(160)).max(6).default([]),
   /** 큰 사진과 짧은 글. 위에서부터 이어진다. */
   scenes: z
     .array(
@@ -33,7 +68,7 @@ export const productDetailSchema = z.object({
     )
     .max(20)
     .default([]),
-  /** 소재, 원산지, 보관처럼 이름과 값으로 적는 정보. */
+  /** 크기, 원산지, 보관처럼 이름과 값으로 적는 정보. */
   facts: z
     .array(
       z.object({
@@ -43,7 +78,7 @@ export const productDetailSchema = z.object({
     )
     .max(20)
     .default([]),
-  /** 크기나 성분처럼 여러 줄로 비교하는 표. */
+  /** 크기처럼 여러 줄로 비교하는 표. */
   table: z
     .object({
       title: z.string().trim().max(40).default(""),
@@ -57,3 +92,12 @@ export const productDetailSchema = z.object({
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 export const emptyProductDetail = (): ProductDetail =>
   productDetailSchema.parse({});
+
+/** 고른 옵션이 정기구독이면 몇 번을 며칠마다 보내는지. */
+export const planOf = (
+  detail: Pick<ProductDetail, "plans">,
+  options: { value: string }[],
+) =>
+  detail.plans.find(({ value }) =>
+    options.some((option) => option.value === value),
+  );

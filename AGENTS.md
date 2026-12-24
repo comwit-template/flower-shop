@@ -31,7 +31,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`,
   `src/services/app/state/source.ts` picks `src/lib/sample-shop`, and the cart and
   orders stay in the visitor's browser. There is no login or payment.
-- Until then, change products, detail pages, banners and home sections in
+- Until then, change flowers, detail pages, delivery rules, banners and home sections in
   `src/lib/sample-shop/items.ts`, pictures in `public/sample/`, and the shop name,
   opening hours and business details in `src/lib/shop-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
@@ -43,32 +43,24 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 꽃집에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 꽃집 이름:
+  > 파는 꽃과 가격:
+  > 구독 주기와 가격:
+  > 배송 지역과 주문 마감 시각:
+  > 쉬는 날:
+  > 사업자 정보와 연락처:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SHOP_MODE=live`.
-- That message, filled in or not, means the whole `open-shop` skill: check what was given,
-  ask for the blanks once, fit the shop to the business, connect both resources, copy the
-  shop with `pnpm seed:catalog`, prepare the admin, switch and publish.
-- "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
-  selling or take orders mean the same skill from its connect step, with the sample as it is.
+- That message with business details means the whole `open-shop` skill: fit the shop to
+  the business first, then connect, copy, prepare the admin and publish. "DB 연동해줘",
+  "스토리지 연동해줘", or a request to edit products in the admin, start selling or take
+  orders means the same skill from its connect step.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,8 +270,21 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
+The look is one idea: a single long stem lies across the page and the shop name sits on it. Banners need
+a wide photo (5:2, stem at mid height) and a separate portrait one (4:5, stem upright, `mobileImage`).
+
+**Delivery days have one source: `src/lib/delivery.ts`.** The calendar, the cards, the sample order and
+`orderRepository.create` all call it. Shop rules (cutoff in Korean time, closed days, range) live in the
+home document (`delivery`); each flower's `leadDays`, `months` and `weekdays` live in `products.detail`.
+Never check a date on the screen only, and never use the visitor's time zone: read the time with
+`useNow()` and format days as `YYYY-MM-DD` strings. The chosen day and card text are kept by
+`src/lib/gift.ts` until the order is placed. Card limits are `CARD` in the same file.
+
+A subscription is one payment for a fixed number of deliveries (`detail.plans`, matched to a SKU option
+value). There is no recurring billing; do not write copy that suggests it.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): colors, delivery days,
+plans, caution, flowers, howto, scenes, swatches, facts, table, notice. A home section with an `image` shows it large beside its
 products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 

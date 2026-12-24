@@ -7,6 +7,9 @@ import { APP_TABS } from "../src/services/app/page/layout/app-tabs";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
+import "@fontsource/linden-hill/latin-400.css";
+import "@fontsource/linden-hill/latin-400-italic.css";
+import "@fontsource/nanum-myeongjo/400.css";
 import "../src/app/globals.css";
 import "./preview.css";
 const preview: Preview = {

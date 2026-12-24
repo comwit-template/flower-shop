@@ -2,6 +2,7 @@
 import { TimerReset } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/lib/components/ui/button";
+import { Input } from "@/lib/components/ui/input";
 import { AdminPage, AdminPageHeader } from "@/services/admin/_components";
 import {
   DateValue,
@@ -43,6 +44,11 @@ export function OrdersSection(props: {
           </p>
         </div>
       ),
+    },
+    {
+      accessorKey: "deliveryLabel",
+      header: "받는 날",
+      cell: ({ row }) => row.original.deliveryLabel || "—",
     },
     {
       accessorKey: "totalLabel",
@@ -100,6 +106,15 @@ export function OrdersSection(props: {
             onSearch={(search) => props.onFilter({ search })}
             onRefresh={props.onRefresh}
           >
+            <Input
+              type="date"
+              aria-label="보낼 날"
+              className="w-40"
+              value={props.filter.date ?? ""}
+              onChange={(event) =>
+                props.onFilter({ date: event.target.value || undefined })
+              }
+            />
             <FilterSelect
               value={props.filter.status}
               onChange={(status) => props.onFilter({ status })}

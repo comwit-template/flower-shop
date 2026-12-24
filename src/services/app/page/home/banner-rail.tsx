@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
+import { shopInfo } from "@/lib/shop-info";
 import { storefrontText as text } from "@/lib/ui-text";
 import type { StorefrontView } from "@/lib/storefront";
+
+const AUTO_MS = 6500;
+/** 영어 제목은 기울인 옛 글꼴로, 한글 제목은 본문 글꼴로 놓는다. */
+const isLatin = (title: string) => /^[\x20-\x7e]+$/.test(title);
 
 export function BannerRail({
   banners,
@@ -14,6 +19,8 @@ export function BannerRail({
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // 손님이 한 번이라도 직접 넘기면 저절로 넘기지 않는다.
+  const [auto, setAuto] = useState(true);
   const current = Math.min(index, banners.length - 1);
   function step(direction: number) {
     const el = rail.current;
@@ -26,8 +33,25 @@ export function BannerRail({
         : "smooth",
     });
   }
+  useEffect(() => {
+    if (
+      !auto ||
+      banners.length < 2 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) step(1);
+    }, AUTO_MS);
+    return () => window.clearTimeout(timer);
+  });
   return (
-    <section aria-label={text.banners} className="relative">
+    <section
+      aria-label={text.banners}
+      className="ls-hero"
+      onPointerDown={() => setAuto(false)}
+      onFocus={() => setAuto(false)}
+    >
       <div
         className="shop-banners"
         ref={rail}
@@ -42,46 +66,68 @@ export function BannerRail({
             key={banner.image.url + i}
             href={banner.href}
             className="shop-banner"
-            data-titled={banner.title ? true : undefined}
+            data-current={i === current || undefined}
             style={{ background: banner.color }}
           >
+            <picture>
+              {banner.mobileImage && (
+                <source
+                  media="(max-width: 768px)"
+                  srcSet={banner.mobileImage.url}
+                  width={banner.mobileImage.width}
+                  height={banner.mobileImage.height}
+                />
+              )}
+              <img
+                src={banner.image.url}
+                width={banner.image.width}
+                height={banner.image.height}
+                alt={banner.title ? "" : banner.alt}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "auto"}
+              />
+            </picture>
             {banner.title && (
               <span className="shop-banner-text">
-                <strong>{banner.title}</strong>
+                <strong
+                  className={isLatin(banner.title) ? "ls-latin" : undefined}
+                >
+                  {banner.title}
+                </strong>
                 {banner.text && <span>{banner.text}</span>}
               </span>
             )}
-            <img
-              src={banner.image.url}
-              width={banner.image.width}
-              height={banner.image.height}
-              alt={banner.title ? "" : banner.alt}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
-            />
           </Link>
         ))}
       </div>
+      {/* 꽃은 넘어가도 이름은 줄기 위에 그대로 있다. */}
+      <h1 className="ls-mark" aria-label={shopInfo.name}>
+        {shopInfo.wordmark.split(" ").map((word) => (
+          <span key={word} aria-hidden="true">
+            {word}
+          </span>
+        ))}
+      </h1>
       {banners.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-background/95 text-foreground shadow-sm">
+        <div className="ls-hero-nav">
           <Button
-            variant="ghost"
-            size="icon"
+            variant="plain"
+            size="none"
             aria-label={text.previousBanner}
             onClick={() => step(-1)}
           >
-            <ChevronLeftIcon />
+            <ArrowLeft />
           </Button>
-          <span aria-live="polite" className="text-caption tabular-nums">
+          <span aria-live={auto ? "off" : "polite"}>
             {current + 1} / {banners.length}
           </span>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="plain"
+            size="none"
             aria-label={text.nextBanner}
             onClick={() => step(1)}
           >
-            <ChevronRightIcon />
+            <ArrowRight />
           </Button>
         </div>
       )}

@@ -1,8 +1,20 @@
-import { formatMoney, type CartView, type OrderView } from "@/lib/commerce";
+import {
+  formatMoney,
+  planOf,
+  type CartView,
+  type OrderView,
+} from "@/lib/commerce";
+import {
+  dateLabel,
+  giftProblem,
+  giftSchema,
+  planDates,
+  type GiftInput,
+} from "@/lib/delivery";
 import type { CartAPI } from "@/services/app/api/cart";
 import type { CustomerOrdersAPI } from "@/services/app/api/orders";
 import type { UserAPI } from "@/services/app/api/user";
-import { read, write } from "./browser";
+import { read, write } from "@/lib/browser-store";
 import { sampleData } from "./catalog";
 
 const SHIPPING_FEE = 3000;
@@ -50,6 +62,8 @@ export const sampleCart: CartAPI = {
           unitPrice: sku.price,
           priceLabel: sku.priceLabel,
           purchasable: sku.available >= saved[sku.id],
+          detail: product.detail,
+          options: sku.options,
         })),
     );
     const subtotal = items.reduce(
@@ -84,7 +98,7 @@ const savedOrders = () => read<OrderView[]>(ORDERS, []);
 
 /** 결제와 배송이 없는 주문. 최근 10건만 이 브라우저에 남긴다. */
 export const sampleOrders: CustomerOrdersAPI & {
-  place(): Promise<string>;
+  place(gift: GiftInput): Promise<string>;
 } = {
   async findAll(_filter, { page, limit }) {
     const orders = savedOrders();
@@ -107,11 +121,23 @@ export const sampleOrders: CustomerOrdersAPI & {
       savedOrders().filter((order) => order.id !== id),
     );
   },
-  async place() {
+  async place(input) {
     const cart = await sampleCart.find();
     if (!cart.items.length || cart.items.some((line) => !line.purchasable))
       throw new Error("장바구니를 확인해 주세요.");
+    // 실제 주문과 같은 규칙으로 막는다.
+    const checked = giftSchema.safeParse(input);
+    if (!checked.success) throw new Error(checked.error.issues[0].message);
+    const { date, card } = checked.data;
     const now = new Date();
+    const rules = sampleData.home.delivery;
+    const problem = giftProblem(
+      rules,
+      date,
+      now.getTime(),
+      cart.items.map(({ name, detail }) => ({ name, ...detail })),
+    );
+    if (problem) throw new Error(problem);
     const id = `sample-${now.getTime()}`;
     const order: OrderView = {
       id,
@@ -130,6 +156,8 @@ export const sampleOrders: CustomerOrdersAPI & {
         day: "numeric",
       }),
       expiresLabel: "",
+      deliveryLabel: dateLabel(date),
+      card,
       subtotalLabel: formatMoney(cart.subtotal),
       shippingFee: cart.shippingFee,
       shippingLabel: formatMoney(cart.shippingFee),
@@ -153,6 +181,9 @@ export const sampleOrders: CustomerOrdersAPI & {
         refundedQuantity: 0,
         refundableQuantity: 0,
         image: line.image,
+        planLabels: ((dates) => (dates.length > 1 ? dates.map(dateLabel) : []))(
+          planDates(rules, date, planOf(line.detail, line.options)),
+        ),
       })),
       payment: null,
       refunds: [],

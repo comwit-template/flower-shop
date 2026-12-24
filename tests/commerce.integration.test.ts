@@ -10,11 +10,13 @@ import { v7 as uuid } from "uuid";
 import type { Database } from "@/server/db";
 import * as schema from "@/server/db/schema";
 import {
+  checkoutSchema,
   emptyProductDetail,
   type CheckoutInput,
   type ProductInput,
   type RefundInput,
 } from "@/lib/commerce";
+import { addDays, kstToday } from "@/lib/delivery";
 import type { TossPayment } from "@/server/payments";
 
 const context = vi.hoisted(() => ({
@@ -52,6 +54,9 @@ import * as cart from "@/server/repository/cart";
 import * as catalog from "@/server/repository/catalog";
 import * as orders from "@/server/repository/orders";
 import * as payments from "@/server/repository/payments";
+import * as storefront from "@/server/repository/storefront";
+import { presentOrderDetail } from "@/server/commerce/presenters";
+import { emptyStorefront } from "@/lib/storefront";
 import { toss, TossError } from "@/server/payments";
 
 let testDirectory: string;
@@ -86,9 +91,12 @@ const draft: ProductInput = {
     },
   ],
 };
+/** 기본 규칙(쉬는 날 없음, 14시 마감)에서 언제 돌려도 받을 수 있는 날. */
+const tomorrow = () => addDays(kstToday(Date.now()), 1);
 const input = (quantity = 1): CheckoutInput => ({
   items: [{ skuId, quantity }],
   address,
+  gift: { date: tomorrow(), card: null },
   requestKey: uuid(),
 });
 const stock = async () =>
@@ -196,6 +204,148 @@ beforeEach(async () => {
 afterEach(() => {
   client.close();
   rmSync(testDirectory, { recursive: true, force: true });
+});
+
+describe("delivery day and card", () => {
+  /** 2027-03-10 수요일. 일요일과 12일은 쉬고 오후 2시에 마감한다. */
+  const now = (kst: string) => vi.setSystemTime(new Date(kst + "+09:00"));
+  const on = (date: string, card: CheckoutInput["gift"]["card"] = null) => ({
+    ...input(),
+    gift: { date, card },
+  });
+  const flower = (detail: Partial<ProductInput["detail"]>) =>
+    catalog.save(
+      {
+        ...draft,
+        id: productId,
+        detail: { ...emptyProductDetail(), ...detail },
+        skus: [{ ...draft.skus[0], id: skuId }],
+      },
+      "admin-test",
+    );
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    now("2027-03-10T10:00:00");
+    await storefront.save({
+      ...emptyStorefront(),
+      delivery: {
+        cutoff: "14:00",
+        closedWeekdays: [0],
+        closedDates: ["2027-03-12"],
+        days: 30,
+        area: "",
+      },
+    });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("refuses a past, closed, distant or late day on the server and reserves nothing", async () => {
+    for (const [date, reason] of [
+      ["2027-03-09", "지난 날짜"],
+      ["2027-03-14", "쉬는 날"],
+      ["2027-03-12", "쉬는 날"],
+      ["2027-04-10", "30일 안"],
+    ])
+      await expect(orders.create(on(date), customer), date).rejects.toThrow(
+        reason,
+      );
+    now("2027-03-10T14:00:00");
+    await expect(orders.create(on("2027-03-10"), customer)).rejects.toThrow(
+      "마감",
+    );
+    expect((await stock()).reserved).toBe(0);
+    expect((await orders.findAll({ search: "", status: "" }, page)).total).toBe(
+      0,
+    );
+  });
+  it("keeps to the flower's own season, weekdays and preparation", async () => {
+    await flower({ months: [4] });
+    await expect(orders.create(on("2027-03-11"), customer)).rejects.toThrow(
+      "Original tee: 4월에 나오는 꽃",
+    );
+    await flower({ weekdays: [6] });
+    await expect(orders.create(on("2027-03-11"), customer)).rejects.toThrow(
+      "토요일에만",
+    );
+    await flower({ leadDays: 1 });
+    await expect(orders.create(on("2027-03-10"), customer)).rejects.toThrow(
+      "마감",
+    );
+    await expect(
+      orders.create(on("2027-03-11"), customer),
+    ).resolves.toMatchObject({ deliveryDate: "2027-03-11" });
+  });
+  it("ends the payment window at the cutoff so a late payment is never approved", async () => {
+    now("2027-03-10T13:50:00");
+    const order = await orders.create(on("2027-03-10"), customer);
+    expect(order.expiresAt).toEqual(new Date("2027-03-10T14:00:00+09:00"));
+    const confirm = vi.spyOn(toss, "confirm").mockClear();
+    now("2027-03-10T14:00:01");
+    await expect(
+      payments.confirm(
+        { orderId: order.number, paymentKey: "late", amount: order.total },
+        customer.id,
+      ),
+    ).rejects.toThrow("만료");
+    expect(confirm).not.toHaveBeenCalled();
+    // 내일 꽃은 평소처럼 30분을 준다.
+    const next = await orders.create(on("2027-03-11"), customer);
+    expect(next.expiresAt).toEqual(new Date("2027-03-10T14:30:01+09:00"));
+  });
+  it("stores the card as written and refuses another card for the same request", async () => {
+    const card = {
+      to: "수아에게",
+      text: "생일 축하해.\n오래 봐.",
+      from: "지안",
+    };
+    const request = on("2027-03-11", card);
+    const order = await orders.create(request, customer);
+    expect(presentOrderDetail(await orders.findById(order.id))).toMatchObject({
+      deliveryLabel: "3월 11일 목요일",
+      card,
+    });
+    expect((await orders.create(request, customer)).id).toBe(order.id);
+    for (const gift of [
+      { date: "2027-03-11", card: { ...card, text: "다른 글" } },
+      { date: "2027-03-13", card },
+    ])
+      await expect(
+        orders.create({ ...request, gift }, customer),
+      ).rejects.toThrow("요청키");
+  });
+  it("refuses a card longer than the limit before it reaches the order", () => {
+    const checkout = on("2027-03-11");
+    const card = (text: string) => ({ to: "", text, from: "" });
+    const parse = (gift: unknown) =>
+      checkoutSchema.safeParse({ ...checkout, gift }).success;
+    expect(parse({ date: "2027-03-11", card: card("가".repeat(80)) })).toBe(
+      true,
+    );
+    expect(parse({ date: "2027-03-11", card: card("가".repeat(81)) })).toBe(
+      false,
+    );
+    expect(parse({ date: "2027-03-11", card: card("1\n2\n3\n4\n5") })).toBe(
+      false,
+    );
+    expect(parse({ date: "2027-02-30", card: null })).toBe(false);
+    expect(parse(undefined)).toBe(false);
+  });
+  it("charges a subscription once and finds every delivery day in the order list", async () => {
+    await flower({ plans: [{ value: "M", times: 3, every: 7 }] });
+    const order = await orders.create(on("2027-03-11"), customer);
+    expect(order.subtotal).toBe(10000);
+    const { items } = presentOrderDetail(await orders.findById(order.id));
+    expect(items[0].planLabels).toEqual([
+      "3월 11일 목요일",
+      "3월 18일 목요일",
+      "3월 25일 목요일",
+    ]);
+    const found = async (date: string) =>
+      (await orders.findAll({ search: "", status: "", date }, page)).total;
+    expect(await found("2027-03-11")).toBe(1);
+    expect(await found("2027-03-25")).toBe(1);
+    expect(await found("2027-03-12")).toBe(0);
+  });
 });
 
 describe("SKU and order consistency", () => {
@@ -390,12 +540,12 @@ describe("payment reconciliation and refunds", () => {
     await payments.queueWebhook("event-cart", data.paymentKey);
     await payments.receiveWebhook("event-cart", data.paymentKey);
     const left = (await cart.find(customer.id)).items;
-    expect(
-      left.map((row) => [row.sku.code, row.item.quantity]).sort(),
-    ).toEqual([
-      ["CAP", 1],
-      ["TEE-M", 1],
-    ]);
+    expect(left.map((row) => [row.sku.code, row.item.quantity]).sort()).toEqual(
+      [
+        ["CAP", 1],
+        ["TEE-M", 1],
+      ],
+    );
   });
   it("empties the cart line when everything in it was paid", async () => {
     await cart.setQuantity(customer.id, skuId, 2);

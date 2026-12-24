@@ -17,6 +17,12 @@ importers:
       '@comwit/ui':
         specifier: 0.13.0
         version: 0.13.0(6d81ffff785281af65cdd7777febfbd1)
+      '@fontsource/linden-hill':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/nanum-myeongjo':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@gsap/react':
         specifier: ^2.1.1
         version: 2.1.2(gsap@3.15.0)(react@19.2.4)
@@ -961,6 +967,12 @@ packages:
 
   '@floating-ui/utils@0.2.11':
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
+
+  '@fontsource/linden-hill@5.3.1':
+    resolution: {integrity: sha512-T7p+xVi/mlsSrjnC6FW0XqF3jPqpdraiiUfL939Exr4vwtNEoWfHOuQ8Z2Gm722P+V59HytbbYwefIYL2inX/Q==}
+
+  '@fontsource/nanum-myeongjo@5.3.1':
+    resolution: {integrity: sha512-YdQ1JG2v8w/kBT3hss0qcM5wl8/gfX22rz22hc7/+H9F19PVS0nyY+fW6sCA4Z22DM1rzImGcwgqJ0BGEAYV0Q==}
 
   '@gsap/react@2.1.2':
     resolution: {integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==}
@@ -4994,6 +5006,10 @@ snapshots:
       react-dom: 19.2.4(react@19.2.4)
 
   '@floating-ui/utils@0.2.11': {}
+
+  '@fontsource/linden-hill@5.3.1': {}
+
+  '@fontsource/nanum-myeongjo@5.3.1': {}
 
   '@gsap/react@2.1.2(gsap@3.15.0)(react@19.2.4)':
     dependencies:

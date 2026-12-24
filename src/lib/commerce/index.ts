@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateSchema, giftSchema } from "@/lib/delivery";
 import { imageSchema } from "./image";
 import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
@@ -119,6 +120,8 @@ export const checkoutSchema = z
       .min(1)
       .max(50),
     address: addressSchema,
+    /** 받는 날과 카드. 받을 수 있는 날인지는 서버가 저장된 규칙으로 다시 본다. */
+    gift: giftSchema,
     requestKey,
   })
   .superRefine((value, ctx) => {
@@ -179,6 +182,9 @@ export const listFilterSchema = z.object({
   categoryId: entityId.optional(),
   search: z.string().trim().max(120).default(""),
   status: z.string().max(40).default(""),
+  color: z.string().trim().max(20).optional(),
+  /** 이 날 보낼 것이 있는 주문만. 관리자 주문 목록에서 쓴다. */
+  date: dateSchema.optional(),
 });
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -206,7 +212,7 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
@@ -216,6 +222,7 @@ export const emptyPage = <T,>() => ({
 export { imageSchema } from "./image";
 export {
   emptyProductDetail,
+  planOf,
   productDetailSchema,
   type ProductDetail,
 } from "./product-detail";

@@ -17,6 +17,8 @@ export function cartView(db: MockData, quantities = db.cart): CartView {
           available: sku.available,
           unitPrice: sku.price,
           priceLabel: sku.priceLabel,
+          detail: product.detail,
+          options: sku.options,
           purchasable:
             product.status === "active" &&
             sku.active &&

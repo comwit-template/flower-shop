@@ -25,37 +25,57 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       </p>
     );
   return (
-    <main className="shop-section">
+    <main className="shop-section ls-narrow">
       <h1 className="shop-page-title">주문 상세</h1>
       <p>
         {order.number} · {order.createdLabel}
       </p>
-      <p className="mt-3">
+      <p className="mt-1 mb-8">
         {order.statusLabel} · {order.paymentLabel} · {order.fulfillmentLabel}
       </p>
       <ul className="shop-cart-list">
         {order.items.map((item) => (
           <li key={item.id}>
             {item.image && (
-              <img
-                src={item.image.thumb ?? item.image.url}
-                width={item.image.width}
-                height={item.image.height}
-                alt=""
-                className="w-20"
-              />
+              <span className="ls-thumb">
+                <img
+                  src={item.image.thumb ?? item.image.url}
+                  width={item.image.width}
+                  height={item.image.height}
+                  alt=""
+                />
+              </span>
             )}
             <div>
               <h2>{item.name}</h2>
               <p>
                 {item.optionLabel} · {item.quantity}개
               </p>
-              <strong>{item.priceLabel}</strong>
+              {item.planLabels.length > 0 && (
+                <p>보내는 날: {item.planLabels.join(", ")}</p>
+              )}
             </div>
+            <strong>{item.priceLabel}</strong>
           </li>
         ))}
       </ul>
-      <dl className="my-8 grid gap-3">
+      <dl className="ls-facts my-8">
+        {order.deliveryLabel && (
+          <div>
+            <dt>받는 날</dt>
+            <dd>{order.deliveryLabel}</dd>
+          </div>
+        )}
+        {order.card && (
+          <div>
+            <dt>카드</dt>
+            <dd className="whitespace-pre-line">
+              {[order.card.to, order.card.text, order.card.from]
+                .filter(Boolean)
+                .join("\n")}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>상품 금액</dt>
           <dd>{order.subtotalLabel}</dd>

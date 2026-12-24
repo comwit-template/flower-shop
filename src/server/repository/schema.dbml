@@ -269,6 +269,7 @@ Table order_items {
   unit_price integer [not null]
   quantity integer [not null]
   refunded_quantity integer [not null]
+  delivery_dates text [not null]
   created_at integer [not null]
   updated_at integer [not null]
   deleted_at integer
@@ -292,6 +293,8 @@ Table orders {
   shipping_fee integer [not null]
   total integer [not null]
   shipping_address text [not null]
+  delivery_date text
+  card text
   customer_email text [not null]
   expires_at integer [not null]
   created_at integer [not null]
@@ -305,6 +308,7 @@ Table orders {
     (deleted_at, status, created_at) [name: 'orders_status_idx']
     (payment_status, created_at) [name: 'orders_payment_idx']
     (status, expires_at) [name: 'orders_expiry_idx']
+    (deleted_at, delivery_date) [name: 'orders_delivery_idx']
   }
 }
 

@@ -2,10 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Suspense } from "react";
-import Home, {
-  NewArrivals,
-  NewArrivalsSkeleton,
-} from "@/services/app/page/home";
+import Home, { DayPicks, DayPicksSkeleton } from "@/services/app/page/home";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import { product, sampleStore } from "../fixtures";
 const meta = {
@@ -14,9 +11,9 @@ const meta = {
   render: () => (
     <TopLevelLayout>
       <Home
-        newArrivals={
-          <Suspense fallback={<NewArrivalsSkeleton />}>
-            <NewArrivals />
+        dayPicks={
+          <Suspense fallback={<DayPicksSkeleton />}>
+            <DayPicks />
           </Suspense>
         }
       />

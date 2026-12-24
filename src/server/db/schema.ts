@@ -153,6 +153,10 @@ export const orders = sqliteTable(
     shippingFee: integer("shipping_fee").notNull(),
     total: integer("total").notNull(),
     shippingAddress: text("shipping_address").notNull(),
+    /** 받는 날(한국 시간의 `YYYY-MM-DD`). 정기구독이면 첫 번째 날이다. */
+    deliveryDate: text("delivery_date"),
+    /** 카드에 쓴 글(`Card`) JSON. 카드를 쓰지 않으면 null. */
+    card: text("card"),
     customerEmail: text("customer_email").notNull(),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     ...timestamps(),
@@ -164,6 +168,7 @@ export const orders = sqliteTable(
     index("orders_status_idx").on(t.deletedAt, t.status, t.createdAt),
     index("orders_payment_idx").on(t.paymentStatus, t.createdAt),
     index("orders_expiry_idx").on(t.status, t.expiresAt),
+    index("orders_delivery_idx").on(t.deletedAt, t.deliveryDate),
     check(
       "orders_amount_check",
       sql`${t.subtotal} >= 0 AND ${t.shippingFee} >= 0 AND ${t.total} = ${t.subtotal} + ${t.shippingFee}`,
@@ -188,6 +193,8 @@ export const orderItems = sqliteTable(
     unitPrice: integer("unit_price").notNull(),
     quantity: integer("quantity").notNull(),
     refundedQuantity: integer("refunded_quantity").notNull().default(0),
+    /** 이 꽃이 가는 날들 JSON. 정기구독은 여러 날이다. */
+    deliveryDates: text("delivery_dates").notNull().default("[]"),
     ...timestamps(),
   },
   (t) => [

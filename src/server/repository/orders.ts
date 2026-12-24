@@ -26,7 +26,15 @@ import {
   shipments,
   skus,
 } from "@/server/db/schema";
-import type { CheckoutInput, ListFilter, ShipmentInput } from "@/lib/commerce";
+import {
+  planOf,
+  productDetailSchema,
+  type CheckoutInput,
+  type ListFilter,
+  type ShipmentInput,
+  type SkuOption,
+} from "@/lib/commerce";
+import { giftProblem, orderBy, planDates } from "@/lib/delivery";
 import {
   audit,
   ensure,
@@ -39,6 +47,7 @@ import {
 } from "./commerce-support";
 import { uuid } from "./id";
 import { enqueue } from "./notifications";
+import { findDelivery } from "./storefront";
 import type { PageRequest } from "./types";
 
 export async function findAll(
@@ -58,6 +67,10 @@ export async function findAll(
           like(orders.number, `%${filter.search}%`),
           like(orders.customerEmail, `%${filter.search}%`),
         )
+      : undefined,
+    // 정기구독의 두 번째, 세 번째 날도 찾도록 꽃마다 적힌 날을 본다.
+    filter.date
+      ? sql`exists (select 1 from ${orderItems}, json_each(${orderItems.deliveryDates}) d where ${orderItems.orderId} = ${orders.id} and d.value = ${filter.date})`
       : undefined,
   );
   const items = await db
@@ -116,6 +129,8 @@ export async function create(
   getPaymentConfiguration();
   const db = await getDb();
   const settings = shopSettings();
+  const rules = await findDelivery();
+  const card = input.gift.card ? JSON.stringify(input.gift.card) : null;
   return atomic(async (tx, add) => {
     const [old] = await tx
       .select()
@@ -138,6 +153,8 @@ export async function create(
         .where(eq(orderItems.orderId, old.id));
       ensure(
         old.shippingAddress === JSON.stringify(input.address) &&
+          old.deliveryDate === input.gift.date &&
+          old.card === card &&
           oldItems.length === input.items.length &&
           oldItems.every((i) =>
             input.items.some(
@@ -168,6 +185,14 @@ export async function create(
       rows.length === input.items.length,
       "판매 중인 SKU만 주문할 수 있습니다.",
     );
+    const now = Date.now();
+    const { date } = input.gift;
+    const flowers = rows.map(({ product }) => ({
+      name: product.name,
+      ...productDetailSchema.parse(JSON.parse(product.detail)),
+    }));
+    const problem = giftProblem(rules, date, now, flowers);
+    ensure(!problem, problem ?? "", "DELIVERY_DATE");
     let subtotal = 0;
     for (const item of input.items) {
       const row = rows.find((r) => r.sku.id === item.skuId)!;
@@ -193,8 +218,12 @@ export async function create(
       "결제 금액이 변경됐습니다. 장바구니를 새로고침해 주세요.",
     );
     const id = uuid();
+    // 결제 대기 시간이 남아도 주문 마감이 먼저면 그때 끝난다. 마감 뒤에는 결제가 승인되지 않는다.
     const expiresAt = new Date(
-      Date.now() + settings.reservationMinutes * 60_000,
+      Math.min(
+        now + settings.reservationMinutes * 60_000,
+        ...flowers.map(({ leadDays }) => orderBy(rules, date, leadDays)),
+      ),
     );
     const order: typeof orders.$inferSelect = {
       id,
@@ -206,6 +235,8 @@ export async function create(
       shippingFee,
       total: subtotal + shippingFee,
       shippingAddress: JSON.stringify(input.address),
+      deliveryDate: date,
+      card,
       expiresAt,
       status: "pending",
       paymentStatus: "unpaid",
@@ -241,6 +272,16 @@ export async function create(
           unitPrice: row.sku.price,
           quantity: item.quantity,
           image: images[0] ? JSON.stringify(images[0]) : null,
+          deliveryDates: JSON.stringify(
+            planDates(
+              rules,
+              date,
+              planOf(
+                productDetailSchema.parse(JSON.parse(row.product.detail)),
+                JSON.parse(row.sku.options) as SkuOption[],
+              ),
+            ),
+          ),
           ...stamp(),
         }),
       );

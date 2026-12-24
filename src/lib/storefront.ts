@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deliverySchema } from "@/lib/delivery";
 import type { ImageAsset } from "@/lib/image";
 import {
   imageSchema,
@@ -20,6 +21,8 @@ export const storefrontSchema = z.object({
     .array(
       z.object({
         image: imageSchema,
+        /** 휴대폰에서 보여 줄 세로 사진(4:5). 비우면 가로 사진을 쓴다. */
+        mobileImage: imageSchema.optional(),
         alt: z.string().trim().min(1).max(160),
         href: storefrontHref,
         enabled: z.boolean(),
@@ -46,6 +49,38 @@ export const storefrontSchema = z.object({
     )
     .max(24)
     .default([]),
+  /** 꽃의 색. 상품의 색과 이름으로 잇는다. */
+  colors: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(20),
+        color: z.string().regex(/^#[0-9a-f]{6}$/i),
+      }),
+    )
+    .max(12)
+    .default([]),
+  /** 마감 시각, 쉬는 날, 배송 지역. 화면과 서버가 함께 쓴다. */
+  delivery: deliverySchema.default(() => deliverySchema.parse({})),
+  /** 카드 글을 얹어 보여 줄 빈 카드 사진. `left`, `top`, `width` 는 사진 안에서 카드가 놓인 자리(%)다. */
+  card: z
+    .object({
+      image: imageSchema,
+      left: z.number().min(0).max(100),
+      top: z.number().min(0).max(100),
+      width: z.number().min(20).max(100),
+    })
+    .optional(),
+  /** 가게의 하루처럼 사진과 짧은 글로 이어지는 줄. */
+  notes: z
+    .array(
+      z.object({
+        image: imageSchema,
+        title: z.string().trim().max(60).default(""),
+        text: z.string().trim().max(200).default(""),
+      }),
+    )
+    .max(6)
+    .default([]),
 });
 export type StorefrontInput = z.infer<typeof storefrontSchema>;
 export type StorefrontView = {
@@ -57,8 +92,6 @@ export type StorefrontView = {
     products: ProductView[];
   }[];
   categories: CategoryView[];
-};
-export const emptyStorefront = (): StorefrontInput => ({
-  banners: [],
-  collections: [],
-});
+} & Pick<StorefrontInput, "colors" | "delivery" | "card" | "notes">;
+export const emptyStorefront = (): StorefrontInput =>
+  storefrontSchema.parse({});

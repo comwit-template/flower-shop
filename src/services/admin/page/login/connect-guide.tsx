@@ -16,9 +16,10 @@ export function ConnectGuide() {
         <h1 className="text-title-lg">관리자는 연결한 뒤에 열려요</h1>
         <p className="text-body-sm text-soft-foreground">
           지금은 견본 상점이에요. 아래 글의 빈칸을 채워 AI 채팅에 보내면 우리
-          가게에 맞게 바꾸고 관리자를 열어 줘요. 모르는 칸은 비워 두세요.
+          꽃집에 맞게 바꾸고, 데이터베이스와 사진 저장소를 연결해 관리자를
+          열어 줘요.
         </p>
-        <p className="rounded-control bg-muted p-4 text-body-sm leading-relaxed break-keep whitespace-pre-line">
+        <p className="whitespace-pre-line rounded-control bg-muted p-4 text-body-sm leading-relaxed">
           {SETUP_PROMPT}
         </p>
         <Button

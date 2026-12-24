@@ -24,6 +24,8 @@ async function _find(): Promise<Types.CartView> {
         available: r.sku.onHand - r.sku.reserved,
         unitPrice: r.sku.price,
         priceLabel: input.formatMoney(r.sku.price),
+        detail: input.productDetailSchema.parse(JSON.parse(r.product.detail)),
+        options: JSON.parse(r.sku.options),
         purchasable:
           !r.sku.deletedAt &&
           r.sku.active &&

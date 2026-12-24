@@ -1,6 +1,7 @@
 import { action } from "@comwit/state";
 import { checkout as api } from "@/services/app/api/checkout";
 import { mutate } from "@/lib/commerce-state";
+import type { GiftInput } from "@/lib/delivery";
 import { sampleOrders } from "@/lib/sample-shop";
 import type { CheckoutInput, CheckoutView, ConfirmInput } from "@/lib/commerce";
 import type { CheckoutActions, WidgetSession } from "../types";
@@ -41,10 +42,10 @@ export const paymentActions = action<CheckoutActions>(({ state }) => {
         this.model.order = await api.confirm(input);
       });
     }
-    async placeSample() {
+    async placeSample(gift: GiftInput) {
       let id: string | null = null;
       await mutate(this.model, async () => {
-        id = await sampleOrders.place();
+        id = await sampleOrders.place(gift);
       });
       return id;
     }

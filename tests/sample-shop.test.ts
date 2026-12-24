@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import sharp from "sharp";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { productDetailSchema } from "@/lib/commerce";
 import {
@@ -7,6 +8,14 @@ import {
   sampleData,
   sampleOrders,
 } from "@/lib/sample-shop";
+import {
+  addDays,
+  dateProblem,
+  firstDate,
+  isOpen,
+  kstToday,
+} from "@/lib/delivery";
+import { isPlan, sortByDate } from "@/lib/flowers";
 import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { samplePhotos } from "../scripts/seed/catalog";
 
@@ -32,6 +41,8 @@ const { products, categories, home } = sampleData;
 it("links every banner, section, category and swatch to something that exists", async () => {
   const links = [
     "/products",
+    "/pick",
+    "/subscribe",
     ...categories.map((category) => "/products?category=" + category.id),
     ...products.map((product) => "/products/" + product.id),
   ];
@@ -63,6 +74,56 @@ it("has every picture file and stays inside the limits of the admin form", () =>
     expect(productDetailSchema.parse(detail)).toEqual(detail);
 });
 
+it("ties every color to flowers and every plan to an option", async () => {
+  const names = home.colors.map((color) => color.name);
+  for (const { detail, skus } of products) {
+    for (const color of detail.colors) expect(names).toContain(color);
+    const values = skus.flatMap((sku) => sku.options.map((o) => o.value));
+    for (const plan of detail.plans) expect(values).toContain(plan.value);
+  }
+  for (const color of names) {
+    const { items } = await sampleCatalog.findAll(
+      { search: "", status: "", color },
+      { page: 1, limit: 50 },
+    );
+    expect(items.length, color).toBeGreaterThan(0);
+  }
+});
+
+it("leaves only the flowers that can go on the chosen day", () => {
+  const now = Date.now();
+  const rules = home.delivery;
+  const today = kstToday(now);
+  for (let i = 0; i <= rules.days; i++) {
+    const date = addDays(today, i);
+    if (dateProblem(rules, date, now)) continue;
+    const { open, shut } = sortByDate(products, rules, date, now);
+    expect(open.length + shut.length).toBe(
+      products.filter((product) => !isPlan(product)).length,
+    );
+    for (const { detail } of open)
+      expect(dateProblem(rules, date, now, detail)).toBeNull();
+    const [color] = home.colors;
+    for (const { detail } of sortByDate(products, rules, date, now, color.name)
+      .open)
+      expect(detail.colors).toContain(color.name);
+  }
+});
+
+it("uses each photo at the ratio of its place", async () => {
+  for (const [url, file] of Object.entries(samplePhotos())) {
+    const { width, height } = await sharp(file).metadata();
+    expect(width! / height!, url).toBeCloseTo(
+      url.includes("banner") && !url.includes("-m.")
+        ? 5 / 2
+        : url.includes("hand-cut")
+          ? 3 / 2
+          : 4 / 5,
+      1,
+    );
+  }
+});
+
 it("filters by category and searches names without spaces", async () => {
   const find = async (search: string, categoryId?: string) =>
     (
@@ -88,24 +149,50 @@ it.each([
   "keeps the cart and orders in the browser when storage is %s",
   async (_name, blocked) => {
     browser(blocked);
-    await sampleCart.setQuantity(products[0].skus[0].id, 2);
+    // 상품을 바꿔도 돌아가게, 지금 받을 수 있는 꽃을 견본에서 고른다.
+    const now = Date.now();
+    const rules = home.delivery;
+    const flower = products.find((p) => firstDate(rules, now, p.detail))!;
+    const date = firstDate(rules, now, flower.detail)!;
+    const skuId = flower.skus[0].id;
+    await sampleCart.setQuantity(skuId, 2);
     const cart = await sampleCart.find();
     expect(cart.items).toMatchObject([
-      { productId: products[0].id, quantity: 2, purchasable: true },
+      { productId: flower.id, quantity: 2, purchasable: true },
     ]);
     expect(cart.total).toBe(cart.subtotal + cart.shippingFee);
-    await expect(
-      sampleCart.setQuantity(products[0].skus[0].id, 1000),
-    ).rejects.toThrow("까지 담을 수 있어요");
+    await expect(sampleCart.setQuantity(skuId, 1000)).rejects.toThrow(
+      "까지 담을 수 있어요",
+    );
 
-    const id = await sampleOrders.place();
+    // 견본 주문도 실제 주문과 같은 규칙으로 막는다.
+    const card = { to: "", text: "고마워요.", from: "" };
+    await expect(
+      sampleOrders.place({ date: addDays(kstToday(now), -1), card }),
+    ).rejects.toThrow("지난 날짜");
+    const closed = Array.from({ length: rules.days }, (_, i) =>
+      addDays(kstToday(now), i + 1),
+    ).find((day) => !isOpen(rules, day));
+    if (closed)
+      await expect(
+        sampleOrders.place({ date: closed, card: null }),
+      ).rejects.toThrow("쉬는 날");
+    await expect(
+      sampleOrders.place({ date, card: { ...card, text: "가".repeat(81) } }),
+    ).rejects.toThrow("80자");
+    expect((await sampleCart.find()).items).toHaveLength(1);
+
+    const id = await sampleOrders.place({ date, card });
     expect((await sampleCart.find()).items).toEqual([]);
     expect(await sampleOrders.find(id)).toMatchObject({
       total: cart.total,
       paymentLabel: "결제 없음",
-      items: [{ name: products[0].name, quantity: 2 }],
+      card,
+      items: [{ name: flower.name, quantity: 2 }],
     });
-    await expect(sampleOrders.place()).rejects.toThrow("장바구니");
+    await expect(sampleOrders.place({ date, card })).rejects.toThrow(
+      "장바구니",
+    );
   },
 );
 

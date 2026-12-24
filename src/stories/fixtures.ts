@@ -93,6 +93,12 @@ export const order: OrderView = {
   totalLabel: formatMoney(58000),
   createdLabel: kstCompactDateTime(new Date("2026-10-14T10:00:00+09:00")),
   expiresLabel: kstCompactDateTime(new Date("2026-10-14T10:30:00+09:00")),
+  deliveryLabel: "10월 16일 금요일",
+  card: {
+    to: "수아에게",
+    text: "생일 축하해.\n창가에 두고 오래 봐.",
+    from: "지안",
+  },
   subtotalLabel: formatMoney(58000),
   shippingFee: 0,
   shippingLabel: "0원",
@@ -117,6 +123,7 @@ export const order: OrderView = {
       refundedQuantity: 0,
       refundableQuantity: 2,
       image: null,
+      planLabels: [],
     },
   ],
   payment,
@@ -171,10 +178,16 @@ export const sampleStore = {
   categories: sampleData.categories,
   storefront: {
     banners: sampleData.home.banners,
-    collections: sampleData.home.collections.map(({ products, ...section }) => ({
-      ...section,
-      productIds: products.map((item) => item.id),
-    })),
+    collections: sampleData.home.collections.map(
+      ({ products, ...section }) => ({
+        ...section,
+        productIds: products.map((item) => item.id),
+      }),
+    ),
+    colors: sampleData.home.colors,
+    delivery: sampleData.home.delivery,
+    card: sampleData.home.card,
+    notes: sampleData.home.notes,
   },
   cart: {},
 };

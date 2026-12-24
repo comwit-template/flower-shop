@@ -6,6 +6,7 @@ import {
   Truck,
   RotateCcw,
   CheckCheck,
+  CalendarDays,
   Clock3,
   UserRound,
   X,
@@ -81,6 +82,22 @@ export function OrderDetails(props: OrderDetailsProps) {
           </p>
         </div>
       </div>
+      {o.deliveryLabel || o.card ? (
+        <section className="space-y-2 rounded-control bg-secondary px-3 py-3">
+          <h3 className="flex items-center gap-1.5 text-title-sm">
+            <CalendarDays
+              className="size-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            {o.deliveryLabel || "받는 날 없음"}
+          </h3>
+          <p className="text-body-sm whitespace-pre-line text-soft-foreground">
+            {o.card
+              ? [o.card.to, o.card.text, o.card.from].filter(Boolean).join("\n")
+              : "카드 없음"}
+          </p>
+        </section>
+      ) : null}
       <section className="space-y-1">
         <h3 className="flex items-center gap-1.5 text-title-sm">
           <Package
@@ -110,6 +127,11 @@ export function OrderDetails(props: OrderDetailsProps) {
                   <span>{item.optionLabel}</span>
                   <ReferenceValue value={item.skuCode}>SKU</ReferenceValue>
                 </div>
+                {item.planLabels.length > 0 ? (
+                  <p className="text-caption text-muted-foreground">
+                    보내는 날 {item.planLabels.join(", ")}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="shrink-0 text-right text-body-sm">

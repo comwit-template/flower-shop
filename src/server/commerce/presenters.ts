@@ -15,6 +15,7 @@ import {
   type Address,
   type SkuOption,
 } from "@/lib/commerce";
+import { dateLabel, type Card } from "@/lib/delivery";
 import type { ImageAsset } from "@/lib/image";
 import type {
   categories,
@@ -83,6 +84,8 @@ export function presentSku(sku: typeof skus.$inferSelect): SkuView {
     active: sku.active,
   };
 }
+const planLabels = (dates: string[]) =>
+  dates.length > 1 ? dates.map(dateLabel) : [];
 export const presentCategory = ({
   id,
   name,
@@ -130,6 +133,7 @@ export function presentOrder(order: typeof orders.$inferSelect): OrderSummary {
     totalLabel: formatMoney(order.total),
     createdLabel: kstCompactDateTime(order.createdAt),
     expiresLabel: kstCompactDateTime(order.expiresAt),
+    deliveryLabel: order.deliveryDate ? dateLabel(order.deliveryDate) : "",
   };
 }
 export function presentPayment(
@@ -165,6 +169,7 @@ export function presentOrderDetail(
     shippingFee: order.shippingFee,
     shippingLabel: formatMoney(order.shippingFee),
     address: JSON.parse(order.shippingAddress) as Address,
+    card: order.card ? (JSON.parse(order.card) as Card) : null,
     items: order.items.map((i) => ({
       id: i.id,
       skuId: i.skuId,
@@ -177,6 +182,7 @@ export function presentOrderDetail(
       refundedQuantity: i.refundedQuantity,
       refundableQuantity: i.quantity - i.refundedQuantity,
       image: i.image ? (JSON.parse(i.image) as ImageAsset) : null,
+      planLabels: planLabels(JSON.parse(i.deliveryDates) as string[]),
     })),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({

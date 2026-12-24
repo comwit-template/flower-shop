@@ -1,6 +1,7 @@
 import type { ImageAsset } from "@/lib/image";
 import type { Address, SkuOption } from "./index";
 import type { ProductDetail } from "./product-detail";
+import type { Card } from "@/lib/delivery";
 export type SkuView = {
   id: string;
   code: string;
@@ -42,6 +43,8 @@ export type OrderSummary = {
   totalLabel: string;
   createdLabel: string;
   expiresLabel: string;
+  /** 받는 날. 예: "12월 26일 토요일" */
+  deliveryLabel: string;
 };
 export type PaymentView = {
   displayOrderNumber?: string;
@@ -67,6 +70,7 @@ export type OrderView = OrderSummary & {
   shippingFee: number;
   shippingLabel: string;
   address: Address;
+  card: Card | null;
   items: {
     id: string;
     skuId: string;
@@ -79,6 +83,8 @@ export type OrderView = OrderSummary & {
     refundedQuantity: number;
     refundableQuantity: number;
     image: ImageAsset | null;
+    /** 정기구독이 가는 날들. 한 번 보내는 꽃이면 비어 있다. */
+    planLabels: string[];
   }[];
   payment: PaymentView | null;
   refunds: {
@@ -158,6 +164,12 @@ export type CartView = {
     unitPrice: number;
     priceLabel: string;
     purchasable: boolean;
+    /** 받는 날을 고를 때 쓰는 꽃의 조건과 정기구독, 주의할 점. */
+    detail: Pick<
+      ProductDetail,
+      "leadDays" | "months" | "weekdays" | "plans" | "caution"
+    >;
+    options: SkuOption[];
   }[];
   subtotal: number;
   shippingFee: number;

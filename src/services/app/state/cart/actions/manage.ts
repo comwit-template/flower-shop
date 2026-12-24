@@ -11,10 +11,9 @@ export const manageActions = action<CartActions>(({ state }) => {
       this.model.isSaving = true;
       this.model.error = null;
       try {
-        const current = await api.find();
-        const previous =
-          current.items.find((item) => item.skuId === skuId)?.quantity ?? 0;
-        await api.setQuantity(skuId, previous + quantity);
+        const { items } = await api.find();
+        const saved = items.find((item) => item.skuId === skuId);
+        await api.setQuantity(skuId, (saved?.quantity ?? 0) + quantity);
         await this.refresh();
         return true;
       } catch (error) {

@@ -8,15 +8,20 @@ const state = vi.hoisted(() => ({
     banners: [],
     collections: [],
     categories: [],
-  } as StorefrontView,
+  } as unknown as StorefrontView,
 }));
 vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: (select: (state: unknown) => unknown) =>
-    select({ home: { suspend: () => ({ data: state.home }) } }),
+    select({
+      home: { suspend: () => ({ data: state.home }) },
+      list: { suspend: () => ({ data: { items: [] } }) },
+    }),
 }));
+import { emptyStorefront } from "@/lib/storefront";
 import { HomeContent } from "@/services/app/page/home/content";
 it("puts administrator banners before the real shopping content and omits the banner container when absent", () => {
   state.home = {
+    ...emptyStorefront(),
     name: "Shop",
     banners: [
       {
@@ -27,19 +32,12 @@ it("puts administrator banners before the real shopping content and omits the ba
       },
     ],
     collections: [],
-    categories: [
-      {
-        id: "category",
-        name: "Registered category",
-        slug: "category",
-        image: null,
-      },
-    ],
+    categories: [],
   };
   const render = () =>
     renderToStaticMarkup(
       createElement(HomeContent, {
-        newArrivals: createElement(
+        dayPicks: createElement(
           "section",
           { "data-testid": "products" },
           "Products",
@@ -48,7 +46,7 @@ it("puts administrator banners before the real shopping content and omits the ba
     );
   const html = render();
   expect(html.indexOf('aria-label="스토어 배너"')).toBeLessThan(
-    html.indexOf('aria-label="상품 카테고리"'),
+    html.indexOf('data-testid="products"'),
   );
   expect(html).toContain('alt="Registered banner"');
   expect(html).toContain('href="/products"');
