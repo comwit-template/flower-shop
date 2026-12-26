@@ -40,8 +40,8 @@ export function SampleCheckout() {
       <OrderLines items={cart.data.items} shippingFee={cart.data.shippingFee} />
       <OrderGift gift={gift} />
       <p className="rounded-card bg-muted p-4 text-body-sm">
-        견본 상점이라 실제로 결제되거나 배송되지 않아요. 주문은 이 브라우저에만
-        남아요.
+        견본 주문은 이 브라우저에만 저장합니다. 매장에 주문을 전송하지 않으며
+        결제와 배송도 없습니다.
       </p>
       {error && <Alert tone="destructive">{error}</Alert>}
       <Button
@@ -60,7 +60,7 @@ export function SampleCheckout() {
           await cartActions.refresh();
         }}
       >
-        {cart.data.totalLabel} 견본 주문하기
+        {cart.data.totalLabel} 견본 주문 저장
       </Button>
     </section>
   );

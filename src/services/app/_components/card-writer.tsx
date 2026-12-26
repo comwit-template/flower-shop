@@ -80,7 +80,7 @@ export function CardFields() {
         autoComplete="off"
         onChange={(event) => change({ to: event.target.value })}
       />
-      <label htmlFor={id + "text"}>카드 글</label>
+      <label htmlFor={id + "text"}>카드 문구</label>
       <Textarea
         bare
         id={id + "text"}
@@ -101,7 +101,9 @@ export function CardFields() {
         onChange={(event) => change({ from: event.target.value })}
       />
       <p id={id + "count"} data-over={problem ? true : undefined}>
-        <span role="status">{problem ?? "비워 두면 카드 없이 보내요."}</span>
+        <span role="status">
+          {problem ?? "모두 비우면 카드를 동봉하지 않습니다."}
+        </span>
         <span>
           {letters(card.text)} / {CARD.text}
         </span>

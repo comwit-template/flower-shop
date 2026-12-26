@@ -108,6 +108,9 @@ export function BannerRail({
           </span>
         ))}
       </h1>
+      <Link href="/pick" className="ls-hero-pick">
+        {text.pages.pick} <ArrowRight size={16} />
+      </Link>
       {banners.length > 1 && (
         <div className="ls-hero-nav">
           <Button

@@ -244,7 +244,7 @@ describe("delivery day and card", () => {
       ["2027-03-09", "지난 날짜"],
       ["2027-03-14", "쉬는 날"],
       ["2027-03-12", "쉬는 날"],
-      ["2027-04-10", "30일 안"],
+      ["2027-04-10", "30일 이내"],
     ])
       await expect(orders.create(on(date), customer), date).rejects.toThrow(
         reason,
@@ -261,7 +261,7 @@ describe("delivery day and card", () => {
   it("keeps to the flower's own season, weekdays and preparation", async () => {
     await flower({ months: [4] });
     await expect(orders.create(on("2027-03-11"), customer)).rejects.toThrow(
-      "Original tee: 4월에 나오는 꽃",
+      "Original tee: 4월에만 받을 수 있습니다",
     );
     await flower({ weekdays: [6] });
     await expect(orders.create(on("2027-03-11"), customer)).rejects.toThrow(

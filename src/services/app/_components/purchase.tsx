@@ -89,11 +89,11 @@ export function Purchase({
   const stopped = !inStock
     ? "품절"
     : season
-      ? `${season}에 다시 나와요`
-      : "지금은 보낼 수 없어요";
+      ? `${season} 수령 가능`
+      : "수령 가능일 없음";
   const addedNote = added && (
     <p role="status" className="ls-added">
-      장바구니에 담았어요. <Link href="/cart">장바구니 보기</Link>
+      장바구니에 담았습니다. <Link href="/cart">장바구니 보기</Link>
     </p>
   );
   const options = (
@@ -162,7 +162,7 @@ export function Purchase({
         </Button>
       ) : !me ? (
         <Button size="lg" asChild>
-          <Link href="/login">로그인하고 구매하기</Link>
+          <Link href="/login">로그인하기</Link>
         </Button>
       ) : (
         <div className="shop-purchase-actions">
@@ -172,14 +172,14 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button
             size="lg"
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            구매하기
+            담고 장바구니로
           </Button>
         </div>
       )}
@@ -192,10 +192,10 @@ export function Purchase({
       <div className="shop-buy-bar">
         <span>
           {sku?.priceLabel ?? product.priceLabel}
-          {date && <small>{shortDate(date)}에 받아요</small>}
+          {date && <small>{shortDate(date)} 수령</small>}
         </span>
         <Button size="lg" disabled={!canBuy} onClick={() => setOpen(true)}>
-          {canBuy ? "구매하기" : stopped}
+          {canBuy ? "옵션 선택" : stopped}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>
@@ -232,7 +232,7 @@ function Arrival({
   const problem = asked ? dateProblem(rules, asked, now, detail) : null;
   return (
     <div className="ls-arrival">
-      <span>{plan ? "첫 번째 받는 날" : "받는 날"}</span>
+      <span>{plan ? "첫 수령일" : "받는 날"}</span>
       <DateField
         rules={rules}
         date={date}
@@ -241,7 +241,7 @@ function Arrival({
       />
       <p>
         {problem && problem !== "past"
-          ? `${dateLabel(asked)}: ${problemLabel(problem, rules, detail)}. 가장 빠른 날로 골랐어요.`
+          ? `${dateLabel(asked)}: ${problemLabel(problem, rules, detail)}. 가장 빠른 수령일을 표시합니다.`
           : orderByLabel(rules, date, detail.leadDays)}
         {rules.area && (
           <>
@@ -251,7 +251,7 @@ function Arrival({
         )}
       </p>
       {plan && (
-        <ol aria-label="보내는 날">
+        <ol aria-label="회차별 수령일">
           {planDates(rules, date, plan).map((day) => (
             <li key={day}>{shortDate(day)}</li>
           ))}

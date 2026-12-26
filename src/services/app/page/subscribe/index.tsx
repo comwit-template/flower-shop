@@ -17,8 +17,8 @@ export default function Subscribe() {
         <header>
           <h1 className="shop-page-title">{text.pages.subscribe}</h1>
           <p>
-            한 번 결제하면 고른 횟수만 보내고 끝나요. 저절로 다시 결제되지
-            않아요. 쉬는 날과 겹치면 다음 여는 날에 보내요.
+            표시 가격은 전체 구독료입니다. 한 번만 결제하며 자동으로 갱신하지
+            않습니다. 수령일이 휴무일과 겹치면 다음 영업일에 받습니다.
           </p>
         </header>
         <Suspense
@@ -40,7 +40,9 @@ function Plans() {
   const { data } = useCatalog((s) => s.list.suspend(ALL_PRODUCTS));
   const plans = data.items.filter(isPlan);
   if (!plans.length)
-    return <p className="shop-empty">아직 정기구독이 없어요.</p>;
+    return (
+      <p className="shop-empty">현재 신청할 수 있는 구독 상품이 없습니다.</p>
+    );
   return plans.map((product) => (
     <section key={product.id}>
       <ProductPhoto product={product} eager />
@@ -55,7 +57,7 @@ function Plans() {
         <Purchase product={product} />
         {shopInfo.freshNote && (
           <p className="ls-fresh">
-            보내는 꽃은 그때그때 달라요. {shopInfo.freshNote}
+            꽃 구성은 계절에 따라 달라집니다. {shopInfo.freshNote}
           </p>
         )}
       </div>

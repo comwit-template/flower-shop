@@ -272,6 +272,9 @@
   letter-spacing: -0.035em;
   pointer-events: none;
 }
+.ls-hero-pick {
+  display: none;
+}
 .ls-hero-nav {
   position: absolute;
   right: 34px;
@@ -295,7 +298,13 @@
 
 /* ── 상품 카드 ─────────────────────────────────────── */
 .ls-card {
-  display: block;
+  display: flex;
+  align-content: flex-start;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 6px;
+  row-gap: 2px;
   width: 100%;
   text-align: left;
 }
@@ -316,25 +325,31 @@
     transform: scale(1.035);
   }
 }
+.ls-card .ls-shot {
+  flex: 0 0 100%;
+  margin-bottom: 10px;
+}
 .ls-name {
-  display: block;
-  margin-top: 14px;
-  font-size: 14px;
-  color: var(--ink-soft);
+  display: contents;
+}
+.ls-name > :last-child {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: normal;
 }
 .ls-name .ls-latin {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 23px;
+  order: 1;
+  flex-basis: 100%;
+  margin-top: 3px;
+  font-size: 20px;
   line-height: 1.15;
-  color: var(--ink);
+  color: var(--ink-soft);
 }
 .ls-card-price {
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
   align-items: baseline;
-  margin-top: 4px;
   font-size: 14px;
   font-weight: 500;
 }
@@ -963,6 +978,9 @@
 .shop-purchase-actions > * {
   flex: 1;
 }
+.shop-purchase-actions > :last-child {
+  flex-grow: 1.4;
+}
 .ls-added {
   font-size: 14px;
 }
@@ -1589,6 +1607,18 @@
   .shop-banner-text > span {
     font-size: 13px;
   }
+  .ls-hero-pick {
+    position: absolute;
+    top: calc(96px + 40vw + env(safe-area-inset-top));
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    border-bottom: 1px solid currentColor;
+    font-size: 15px;
+    font-weight: 500;
+  }
   .ls-hero-nav {
     right: 6px;
     bottom: 8px;
@@ -1623,15 +1653,17 @@
   .ls-day > .ls-more {
     margin: 20px 8px 0;
   }
-  .ls-name {
-    margin: 11px 8px 0;
-    font-size: 13px;
+  .ls-name > :last-child {
+    flex-basis: 100%;
+    padding-inline: 5px;
+    font-size: 14px;
   }
   .ls-name .ls-latin {
-    font-size: 21px;
+    padding-inline: 5px;
+    font-size: 18px;
   }
   .ls-card-price {
-    margin-inline: 8px;
+    margin-inline: 5px;
   }
   .ls-plans {
     grid-template-columns: repeat(2, minmax(0, 1fr));

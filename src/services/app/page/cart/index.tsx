@@ -25,7 +25,7 @@ export default function Cart() {
           <CartItems userId={me.id} />
         ) : (
           <div className="shop-empty">
-            <p>로그인하면 담아 둔 꽃을 볼 수 있어요.</p>
+            <p>로그인 후 장바구니를 확인할 수 있습니다.</p>
             <Button size="lg" asChild>
               <Link href="/login">로그인</Link>
             </Button>
@@ -58,7 +58,7 @@ function CartItems({ userId }: { userId: string }) {
   if (cart.items.length === 0)
     return (
       <div className="shop-empty">
-        <p>아직 담은 꽃이 없어요.</p>
+        <p>장바구니가 비어 있습니다.</p>
         <div>
           <Button size="lg" asChild>
             <Link href="/pick">받는 날 고르기</Link>
@@ -136,7 +136,11 @@ function CartItems({ userId }: { userId: string }) {
               onChange={(date) => setGift({ date })}
             />
           )}
-          <p>담은 꽃을 모두 이 날 보내요.</p>
+          <p>
+            {cart.items.some((item) => item.detail.plans.length > 0)
+              ? "구독 꽃은 이날 처음 받고, 이후에는 선택한 주기에 맞춰 받습니다."
+              : "한 주문에 담은 꽃은 모두 같은 날 받습니다."}
+          </p>
         </div>
         <dl>
           <div>
@@ -161,11 +165,11 @@ function CartItems({ userId }: { userId: string }) {
         !gift.ready ||
         cart.items.some((item) => !item.purchasable) ? (
           <Button size="lg" disabled>
-            주문하기
+            주문서 보기
           </Button>
         ) : (
           <Button size="lg" asChild>
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 보기</Link>
           </Button>
         )}
       </div>

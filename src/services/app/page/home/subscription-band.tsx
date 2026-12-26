@@ -17,11 +17,13 @@ export function SubscriptionBand() {
     <section className="ls-plans">
       <div>
         <h2>
-          시들 때쯤
+          원하는 주기로
           <br />
-          다음 꽃이 와요
+          받는 제철 꽃
         </h2>
-        <p>한 번 결제하면 정한 횟수만 보내요. 저절로 다시 결제되지 않아요.</p>
+        <p>
+          구독료는 한 번만 결제합니다. 신청한 횟수만큼 배송하면 구독이 끝납니다.
+        </p>
         <Link href="/subscribe" className="ls-more">
           정기구독 보기 <ArrowRight />
         </Link>

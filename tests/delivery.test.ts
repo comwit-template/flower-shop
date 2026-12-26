@@ -12,6 +12,7 @@ import {
   kstToday,
   monthsLabel,
   orderBy,
+  orderByLabel,
   planDates,
   timeLabel,
   weekdaysLabel,
@@ -39,6 +40,12 @@ it("counts days in Korean time whatever the machine's time zone is", () => {
   const midnight = at("2027-03-10T00:00:00");
   expect(dateProblem(rules, "2027-03-09", midnight)).toBe("past");
   expect(dateProblem(rules, "2027-03-10", midnight)).toBeNull();
+});
+
+it("labels the order deadline separately from the requested arrival date", () => {
+  expect(orderByLabel(rules, "2027-03-15", 1)).toBe(
+    "주문 마감 3월 13일 토요일 오후 2시",
+  );
 });
 
 it("closes the day exactly at the cutoff", () => {
@@ -106,7 +113,7 @@ it("names the flower that cannot go on the chosen day", () => {
       { name: "장미", ...flower() },
       { name: "작약", ...flower({ months: [4, 5] }) },
     ]),
-  ).toContain("작약: 4월–5월에 나오는 꽃이에요");
+  ).toContain("작약: 4월–5월에만 받을 수 있습니다");
   expect(giftProblem(rules, "2027-03-14", now, [])).toContain("쉬는 날");
   expect(
     giftProblem(rules, "2027-03-11", now, [{ name: "장미", ...flower() }]),

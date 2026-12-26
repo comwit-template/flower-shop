@@ -52,7 +52,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
                 {item.optionLabel} · {item.quantity}개
               </p>
               {item.planLabels.length > 0 && (
-                <p>보내는 날: {item.planLabels.join(", ")}</p>
+                <p>회차별 수령일 · {item.planLabels.join(", ")}</p>
               )}
             </div>
             <strong>{item.priceLabel}</strong>
@@ -85,13 +85,17 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div>
-          <dt>총 결제금액</dt>
+          <dt>총 주문 금액</dt>
           <dd>{order.totalLabel}</dd>
         </div>
         <div>
-          <dt>배송지</dt>
+          <dt>{order.status === "sample" ? "주문 저장" : "배송지"}</dt>
           <dd>
-            {order.address.address} {order.address.detail}
+            {order.status === "sample"
+              ? "이 브라우저에만 저장했습니다. 매장에 주문을 전송하지 않았습니다."
+              : [order.address.address, order.address.detail]
+                  .filter(Boolean)
+                  .join(" ")}
           </dd>
         </div>
         {order.shipment && (

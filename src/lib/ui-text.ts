@@ -228,5 +228,6 @@ export const storefrontText = {
     orders: "주문 내역",
     "order-detail": "주문 상세",
   },
-  empty: "맞는 꽃이 없어요.",
+  noDelivery: "선택한 날에 받을 수 있는 꽃이 없습니다. 날짜나 색상을 바꿔 보세요.",
+  empty: "선택한 조건에 맞는 꽃이 없습니다.",
 } as const;

@@ -5,16 +5,17 @@ export const shopInfo = {
   wordmark: "Long Stem",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
   description:
-    "줄기가 긴 꽃을 받는 날부터 골라요. 날짜와 색을 고르면 그날 보낼 수 있는 꽃만 보여 드려요.",
+    "원하는 날에 받을 수 있는 꽃을 색상과 가격으로 비교하고 꽃다발에 선물 카드를 더할 수 있습니다.",
   company: "롱스템",
-  owner: "홍길동",
-  businessNumber: "000-00-00000",
-  mailOrderNumber: "0000-지역-0000",
-  address: "가게 주소",
+  owner: "",
+  businessNumber: "",
+  mailOrderNumber: "",
+  address: "",
   /** 하단에 나온다. 비우면 나오지 않는다. */
   hours: "월–토 10:00–18:00",
   /** 생화 안내. 구매 단추 아래와 받는 날 화면에 나온다. 비우면 나오지 않는다. */
-  freshNote: "생화라 철과 시장에 따라 색과 크기가 사진과 조금 달라요.",
-  phone: "010-0000-0000",
-  email: "hello@example.com",
+  freshNote:
+    "생화는 계절과 수급 상황에 따라 색과 크기가 사진과 조금 다를 수 있습니다.",
+  phone: "",
+  email: "",
 } as const;

@@ -8,7 +8,7 @@ export function Story({ detail }: { detail: ProductView["detail"] }) {
     <div className="shop-story">
       {flowers.length > 0 && (
         <section className="ls-split">
-          <h2>들어가는 꽃</h2>
+          <h2>구성</h2>
           <dl className="ls-flowers">
             {flowers.map(({ name, text }) => (
               <div key={name}>
@@ -21,7 +21,7 @@ export function Story({ detail }: { detail: ProductView["detail"] }) {
       )}
       {howto.length > 0 && (
         <section className="ls-split">
-          <h2>받은 뒤에는</h2>
+          <h2>꽃 관리법</h2>
           <ol className="ls-howto">
             {howto.map((text, index) => (
               <li key={index}>{text}</li>

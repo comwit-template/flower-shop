@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ProductView } from "@/lib/commerce";
+import { buyableSku } from "@/lib/flowers";
 import { useNow } from "@/lib/clock";
 import {
   dateProblem,
@@ -27,17 +28,19 @@ export function ProductCard({
   rules?: DeliveryRules;
   eager?: boolean;
 }) {
-  const soldOut = product.skus.every((sku) => !sku.active || !sku.available);
+  const sku = buyableSku(product);
   return (
     <Link href={`/products/${product.id}`} className="ls-card">
       <ProductPhoto product={product} eager={eager} />
       <ProductName product={product} />
       <span className="ls-card-price">
-        {product.skus[0]?.priceLabel ?? product.priceLabel}
-        {soldOut ? (
+        {sku?.priceLabel ?? product.priceLabel}
+        {!sku ? (
           <small>품절</small>
+        ) : rules ? (
+          <Arrival product={product} rules={rules} />
         ) : (
-          rules && <Arrival product={product} rules={rules} />
+          <small>{sku.optionLabel}</small>
         )}
       </span>
     </Link>
@@ -54,7 +57,7 @@ function Arrival({
   const now = useNow();
   const { date } = useGift();
   if (date && !dateProblem(rules, date, now, product.detail))
-    return <small>{shortDate(date)}에 받아요</small>;
+    return <small>{shortDate(date)} 수령</small>;
   const first = firstDate(rules, now, product.detail);
   const season = monthsLabel(product.detail.months);
   return (
@@ -62,8 +65,8 @@ function Arrival({
       {first
         ? `${shortDate(first)}부터`
         : season
-          ? `${season}에 나와요`
-          : "지금은 안 나와요"}
+          ? `${season} 제철`
+          : "수령 가능일 없음"}
     </small>
   );
 }

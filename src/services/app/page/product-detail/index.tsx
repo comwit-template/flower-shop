@@ -66,8 +66,8 @@ export default function ProductDetail({
   );
   const { label, colors, months, weekdays } = product.detail;
   const facts = [
-    monthsLabel(months) && `${monthsLabel(months)}에 나와요`,
-    weekdays.length > 0 && `${weekdaysLabel(weekdays)}요일에 보내요`,
+    monthsLabel(months) && `제철 ${monthsLabel(months)}`,
+    weekdays.length > 0 && `${weekdaysLabel(weekdays)}요일 수령`,
   ].filter(Boolean);
   return (
     <>

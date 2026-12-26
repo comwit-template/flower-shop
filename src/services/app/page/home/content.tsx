@@ -24,10 +24,10 @@ export function HomeContent({ dayPicks }: { dayPicks: ReactNode }) {
         <section className="ls-letter">
           <CardWriter photo={card} />
           <div className="ls-letter-text">
-            <h2>꽃과 함께 갈 카드</h2>
-            <p>적는 대로 카드에 보여요. 쓴 글은 주문서까지 이어져요.</p>
+            <h2>꽃다발에 더하는 한마디</h2>
+            <p>카드 문구는 장바구니에서 주문 전까지 수정할 수 있습니다.</p>
             <Link href="/pick" className="ls-more">
-              꽃 고르러 가기 <ArrowRight />
+              받는 날과 꽃 고르기 <ArrowRight />
             </Link>
           </div>
         </section>

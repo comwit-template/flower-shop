@@ -53,13 +53,13 @@ export function OrderGift({
       <dl>
         <div>
           <dt>받는 날</dt>
-          <dd>{date ? dateLabel(date) : "고르지 않았어요"}</dd>
+          <dd>{date ? dateLabel(date) : "미선택"}</dd>
         </div>
         <div>
           <dt>카드</dt>
           <dd>
             {cardIsEmpty(card)
-              ? "카드 없이 보내요"
+              ? "카드 없음"
               : [card.to, card.text, card.from].filter(Boolean).join("\n")}
           </dd>
         </div>
@@ -69,7 +69,7 @@ export function OrderGift({
           {problem}
         </p>
       )}
-      <Link href="/cart">받는 날과 카드 바꾸기</Link>
+      <Link href="/cart">장바구니에서 수령일과 카드 수정</Link>
     </div>
   );
 }

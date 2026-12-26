@@ -20,7 +20,7 @@ export const dateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, "받는 날을 골라 주세요.")
   .refine(
     (date) => !Number.isNaN(utc(date)) && addDays(date, 0) === date,
-    "없는 날짜예요.",
+    "유효한 날짜를 선택해 주세요.",
   );
 const weekdays = z.array(z.number().int().min(0).max(6));
 
@@ -153,38 +153,38 @@ export function problemLabel(
 ): string {
   switch (problem) {
     case "past":
-      return "지난 날짜예요";
+      return "이미 지난 날짜입니다";
     case "far":
-      return `${rules.days}일 안의 날짜만 고를 수 있어요`;
+      return `${rules.days}일 이내의 날짜만 선택할 수 있습니다`;
     case "closed":
-      return "쉬는 날이에요";
+      return "매장이 쉬는 날입니다";
     case "season":
-      return `${monthsLabel(flower?.months ?? [])}에 나오는 꽃이에요`;
+      return `${monthsLabel(flower?.months ?? [])}에만 받을 수 있습니다`;
     case "weekday":
-      return `${weekdaysLabel(flower?.weekdays ?? [])}요일에만 보내는 꽃이에요`;
+      return `${weekdaysLabel(flower?.weekdays ?? [])}요일에만 받을 수 있습니다`;
     case "cutoff":
-      return "이 날 받을 주문은 마감했어요";
+      return "선택한 수령일의 주문 마감 시간이 지났습니다";
   }
 }
 
 /** 달력 아래와 주문서에 쓰는 가게 규칙 한 줄. */
 export const rulesLabel = (rules: DeliveryRules) =>
   [
-    `당일 배송은 ${timeLabel(rules.cutoff)}에 마감해요.`,
+    `당일 수령 주문 마감 ${timeLabel(rules.cutoff)}`,
     rules.closedWeekdays.length &&
-      `${weekdaysLabel(rules.closedWeekdays)}요일은 쉬어요.`,
+      `${weekdaysLabel(rules.closedWeekdays)}요일 휴무`,
   ]
     .filter(Boolean)
-    .join(" ");
+    .join(" · ");
 
-/** 언제까지 주문하면 되는지. 예: "12월 25일 금요일 오후 2시까지 주문하세요" */
+/** 수령일과 구별해 주문 마감 일시를 표시한다. */
 export function orderByLabel(
   rules: DeliveryRules,
   date: string,
   leadDays: number,
 ) {
   const day = kstToday(orderBy(rules, date, leadDays));
-  return `${dateLabel(day)} ${timeLabel(rules.cutoff)}까지 주문하면 이 날 받아요`;
+  return `주문 마감 ${dateLabel(day)} ${timeLabel(rules.cutoff)}`;
 }
 
 /** 카드에 쓸 수 있는 글자 수. 카드 사진 위에 다 들어가는 만큼이다. */
@@ -195,7 +195,7 @@ const cardName = z
   .trim()
   .refine(
     (text) => letters(text) <= CARD.name && !text.includes("\n"),
-    `카드의 이름은 ${CARD.name}자까지 쓸 수 있어요.`,
+    `이름은 각각 ${CARD.name}자까지 입력할 수 있습니다.`,
   );
 export const cardSchema = z.object({
   to: cardName.default(""),
@@ -205,11 +205,11 @@ export const cardSchema = z.object({
     .refine((text) => text.length > 0, "카드에 쓸 글을 적어 주세요.")
     .refine(
       (text) => letters(text) <= CARD.text,
-      `카드 글은 ${CARD.text}자까지 쓸 수 있어요.`,
+      `카드 문구는 ${CARD.text}자까지 입력할 수 있습니다.`,
     )
     .refine(
       (text) => text.split("\n").length <= CARD.lines,
-      `카드 글은 ${CARD.lines}줄까지 쓸 수 있어요.`,
+      `카드 문구는 ${CARD.lines}줄까지 입력할 수 있습니다.`,
     ),
   from: cardName.default(""),
 });

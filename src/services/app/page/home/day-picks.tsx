@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { storefrontText } from "@/lib/ui-text";
 import { useNow } from "@/lib/clock";
 import { dateProblem } from "@/lib/delivery";
 import { ALL_PRODUCTS, sortByDate, usableDate } from "@/lib/flowers";
@@ -55,15 +56,13 @@ export function DayPicks() {
           ))}
         </ul>
       ) : (
-        <p className="ls-none">
-          이 날은 {color && `${color} `}꽃이 없어요. 날짜나 색을 바꿔 보세요.
-        </p>
+        <p className="ls-none">{storefrontText.noDelivery}</p>
       )}
       <Link
         href={color ? "/pick?color=" + encodeURIComponent(color) : "/pick"}
         className="ls-more"
       >
-        달력으로 고르고 카드까지 쓰기 <ArrowRight />
+        받는 날 고르고 카드 쓰기 <ArrowRight />
       </Link>
     </section>
   );
